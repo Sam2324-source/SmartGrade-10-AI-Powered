@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartGrade 10 - Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="/js/api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: #f0f4f8; color: #333; min-height: 100vh; }
+    .admin-container { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+    .sidebar { background: linear-gradient(180deg, #1a237e 0%, #283593 100%); color: white; padding: 24px 16px; position: fixed; left: 0; top: 0; bottom: 0; width: 260px; overflow-y: auto; z-index: 100; }
+    .logo { font-size: 1.3rem; font-weight: 800; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; gap: 10px; }
+    .logo span { color: #fdd835; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.3s; margin-bottom: 4px; font-weight: 500; }
+    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+    .nav-item.active { background: linear-gradient(90deg, #fdd835, #ffb300); color: #1a237e; font-weight: 700; }
+    .nav-section-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; opacity: 0.5; margin: 20px 0 8px 16px; letter-spacing: 1px; }
+    .main-content { grid-column: 2; padding: 24px; overflow-y: auto; max-height: 100vh; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; background: white; padding: 20px 28px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .header h1 { font-size: 1.5rem; font-weight: 700; color: #1a237e; }
+    .header p { font-size: 0.85rem; color: #666; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .badge-admin { background: #1a237e; color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .section-title { font-size: 1.3rem; font-weight: 700; color: #1a237e; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 4px solid #00bcd4; transition: transform 0.2s; }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+    .stat-card.green { border-left-color: #43a047; }
+    .stat-card.orange { border-left-color: #fb8c00; }
+    .stat-card.purple { border-left-color: #8e24aa; }
+    .stat-card.red { border-left-color: #e53935; }
+    .stat-card.blue { border-left-color: #1e88e5; }
+    .stat-icon { font-size: 1.8rem; margin-bottom: 6px; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; color: #1a237e; }
+    .stat-label { font-size: 0.8rem; color: #666; font-weight: 500; }
+    .card { background: white; border-radius: 14px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 24px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-header h3 { font-size: 1.1rem; font-weight: 700; color: #1a237e; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { text-align: left; padding: 12px 14px; background: #f8fafc; color: #1a237e; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e2e8f0; }
+    td { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; color: #444; }
+    tr:hover td { background: #f8fafc; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .status-approved { background: #e8f5e9; color: #2e7d32; }
+    .status-pending { background: #fff8e1; color: #f57f17; }
+    .status-rejected { background: #ffebee; color: #c62828; }
+    .btn { padding: 8px 16px; border: none; border-radius: 8px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: #00bcd4; color: white; }
+    .btn-primary:hover { background: #00838f; }
+    .btn-success { background: #43a047; color: white; }
+    .btn-danger { background: #e53935; color: white; }
+    .btn-warning { background: #fb8c00; color: white; }
+    .btn-secondary { background: #e0e0e0; color: #333; }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .btn + .btn { margin-left: 6px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; font-size: 0.85rem; color: #444; margin-bottom: 4px; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 0.9rem; transition: border 0.2s; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #00bcd4; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .tab-bar { display: flex; gap: 4px; margin-bottom: 20px; background: #f0f4f8; border-radius: 10px; padding: 4px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 18px; border: none; border-radius: 8px; background: none; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem; cursor: pointer; color: #666; transition: all 0.2s; }
+    .tab-btn.active { background: white; color: #1a237e; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .content-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .content-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; transition: all 0.2s; }
+    .content-card:hover { border-color: #00bcd4; }
+    .content-card h4 { font-size: 0.95rem; color: #1a237e; margin-bottom: 6px; }
+    .content-card p { font-size: 0.8rem; color: #666; margin-bottom: 10px; }
+    .content-card .badge { display: inline-block; background: #e0f7fa; color: #00838f; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+    .empty-state { text-align: center; padding: 40px; color: #999; }
+    .empty-state i { font-size: 3rem; margin-bottom: 12px; display: block; }
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 12px 20px; border-radius: 10px; color: white; font-weight: 600; font-size: 0.85rem; box-shadow: 0 8px 30px rgba(0,0,0,0.15); animation: slideInRight 0.3s ease; }
+    .toast.success { background: #43a047; }
+    .toast.error { background: #e53935; }
+    .toast.info { background: #1e88e5; }
+    @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .activity-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 0.85rem; }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-icon { width: 32px; height: 32px; border-radius: 50%; background: #e0f7fa; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+    .activity-text { flex: 1; }
+    .activity-time { font-size: 0.75rem; color: #999; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-overlay.active { display: flex; }
+    .modal-content { background: white; border-radius: 16px; max-width: 600px; width: 90%; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); max-height: 80vh; overflow-y: auto; }
+    .modal-close { float: right; font-size: 1.5rem; cursor: pointer; background: none; border: none; color: #999; }
+    .modal-buttons { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+    @media (max-width: 768px) { .admin-container { grid-template-columns: 1fr; } .sidebar { display: none; } .main-content { grid-column: 1; padding: 16px; } .form-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="admin-container">
+    <aside class="sidebar">
+      <div class="logo">⚙️ Smart<span>Grade 10</span><br><span style="font-size:0.7rem;font-weight:400;opacity:0.7">Admin Panel</span></div>
+      <div class="nav-section-title">Main</div>
+      <div class="nav-item active" onclick="switchAdminTab('dashboard', this)"><span>📊</span> Dashboard</div>
+      <div class="nav-item" onclick="switchAdminTab('content', this)"><span>📁</span> Content</div>
+      <div class="nav-item" onclick="switchAdminTab('ai', this)"><span>🤖</span> AI Review</div>
+      <div class="nav-item" onclick="switchAdminTab('users', this)"><span>👥</span> Users</div>
+      <div class="nav-section-title">Management</div>
+      <div class="nav-item" onclick="switchAdminTab('notes-mgmt', this)"><span>📝</span> Notes</div>
+      <div class="nav-item" onclick="switchAdminTab('videos-mgmt', this)"><span>▶️</span> Videos</div>
+      <div class="nav-item" onclick="switchAdminTab('flashcards-mgmt', this)"><span>🃏</span> Flashcards</div>
+      <div class="nav-item" onclick="switchAdminTab('documents-mgmt', this)"><span>📄</span> Documents</div>
+      <div class="nav-item" onclick="switchAdminTab('quizzes-mgmt', this)"><span>📝</span> Quizzes</div>
+      <div class="nav-item" onclick="switchAdminTab('tests-mgmt', this)"><span>📋</span> Tests</div>
+      <div style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1)">
+        <div class="nav-item" onclick="window.location.href='/'"><span>🏠</span> View Student App</div>
+        <div class="nav-item" onclick="logout()"><span>🚪</span> Logout</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="header">
+        <div><h1 id="pageTitle">Admin Dashboard</h1><p id="pageSubtitle">Manage your SmartGrade 10 platform</p></div>
+        <div class="header-right">
+          <span class="badge-admin" id="adminName">Admin</span>
+        </div>
+      </div>
+
+      <!-- Dashboard Tab -->
+      <div id="tab-dashboard" class="admin-tab">
+        <div class="stats-grid" id="adminStats"></div>
+        <div class="card">
+          <div class="card-header"><h3>📈 Recent Activity</h3></div>
+          <div id="recentActivity"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📊 Content Overview</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Subject</th><th>Notes</th><th>Videos</th><th>Flashcards</th><th>Documents</th></tr></thead><tbody id="contentOverviewBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- AI Review Tab -->
+      <div id="tab-ai" class="admin-tab" style="display:none">
+        <div class="card">
+          <div class="card-header"><h3>🤖 Pending AI Content</h3></div>
+          <div id="aiQueueList"></div>
+        </div>
+      </div>
+
+      <!-- Users Tab -->
+      <div id="tab-users" class="admin-tab" style="display:none">
+        <div class="card">
+          <div class="card-header"><h3>👥 User Management</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Points</th><th>Level</th><th>Actions</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- Content Tab -->
+      <div id="tab-content" class="admin-tab" style="display:none">
+        <div class="tab-bar" id="contentTabs">
+          <button class="tab-btn active" onclick="switchContentTab('notes')">📝 Notes</button>
+          <button class="tab-btn" onclick="switchContentTab('videos')">▶️ Videos</button>
+          <button class="tab-btn" onclick="switchContentTab('flashcards')">🃏 Flashcards</button>
+          <button class="tab-btn" onclick="switchContentTab('documents')">📄 Documents</button>
+        </div>
+        <div id="contentArea" class="content-grid"></div>
+      </div>
+
+      <!-- Notes Management -->
+      <div id="tab-notes-mgmt" class="admin-tab" style="display:none">
+        <div class="card"><div class="card-header"><h3>📝 All Notes</h3><div><button class="btn btn-primary btn-sm" onclick="showAddNoteModal()">+ Add Note</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Title</th><th>Subject</th><th>Published</th><th>AI</th><th>Actions</th></tr></thead><tbody id="allNotesBody"></tbody></table></div></div>
+      </div>
+
+      <!-- Videos Management -->
+      <div id="tab-videos-mgmt" class="admin-tab" style="display:none">
+        <div class="card"><div class="card-header"><h3>▶️ All Videos</h3><div><button class="btn btn-primary btn-sm" onclick="showAddVideoModal()">+ Add Video</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Title</th><th>Subject</th><th>Published</th><th>Actions</th></tr></thead><tbody id="allVideosBody"></tbody></table></div></div>
+      </div>
+
+      <!-- Flashcards Management -->
+      <div id="tab-flashcards-mgmt" class="admin-tab" style="display:none">
+        <div class="card"><div class="card-header"><h3>🃏 All Flashcards</h3><div><button class="btn btn-primary btn-sm" onclick="showAddFlashcardModal()">+ Add Flashcard</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Question</th><th>Subject</th><th>Published</th><th>Actions</th></tr></thead><tbody id="allFlashcardsBody"></tbody></table></div></div>
+      </div>
+
+      <!-- Documents Management -->
+      <div id="tab-documents-mgmt" class="admin-tab" style="display:none">
+        <div class="card"><div class="card-header"><h3>📄 All Documents</h3></div>
+        <div class="table-wrap"><table><thead><tr><th>Title</th><th>Subject</th><th>Type</th><th>Published</th><th>Actions</th></tr></thead><tbody id="allDocumentsBody"></tbody></table></div></div>
+      </div>
+
+      <!-- Quizzes Management -->
+      <div id="tab-quizzes-mgmt" class="admin-tab" style="display:none">
+        <div class="card"><div class="card-header"><h3>📝 Quizzes</h3></div>
+        <div id="allQuizzesBody"></div></div>
+      </div>
+
+      <!-- Tests Management -->
+      <div id="tab-tests-mgmt" class="admin-tab" style="display:none">
+        <div class="card"><div class="card-header"><h3>📋 Tests</h3></div>
+        <div id="allTestsBody"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal"><div class="modal-content"><button class="modal-close" onclick="closeModal()">✕</button><h3 id="modalTitle" style="margin-bottom:16px;color:#1a237e"></h3><div id="modalBody"></div><div class="modal-buttons" id="modalButtons"></div></div></div>
+
+  <script>
+    if (!isLoggedIn() || !isAdmin()) { window.location.href = '/login.html'; }
+
+    let subjectsData = [];
+    let subjectsLookup = {};
+
+    function showToast(type, msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast ' + type;
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(100%)'; t.style.transition = 'all 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    function closeModal() { document.getElementById('modal').classList.remove('active'); }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-tab').forEach(t => t.style.display = 'none');
+      const el = document.getElementById('tab-' + tab);
+      if (el) el.style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = tab.charAt(0).toUpperCase() + tab.slice(1).replace('-mgmt', ' Management');
+      document.getElementById('pageSubtitle').textContent = 'Manage your SmartGrade 10 platform';
+
+      if (tab === 'dashboard') loadAdminDashboard();
+      if (tab === 'ai') loadAIQueue();
+      if (tab === 'users') loadUsers();
+      if (tab === 'notes-mgmt') loadAllNotes();
+      if (tab === 'videos-mgmt') loadAllVideos();
+      if (tab === 'flashcards-mgmt') loadAllFlashcards();
+      if (tab === 'documents-mgmt') loadAllDocuments();
+      if (tab === 'quizzes-mgmt') loadAllQuizzes();
+      if (tab === 'tests-mgmt') loadAllTests();
+    }
+
+    function switchContentTab(type) {
+      document.querySelectorAll('#contentTabs .tab-btn').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      loadContent(type);
+    }
+
+    // ==================== INIT ====================
+    async function init() {
+      const user = getUser();
+      if (user) document.getElementById('adminName').textContent = '👑 ' + user.name;
+
+      try {
+        const subjects = await getSubjects();
+        subjectsData = subjects;
+        subjects.forEach(s => { subjectsLookup[s.id] = s; });
+        await loadAdminDashboard();
+      } catch (e) {
+        showToast('error', e.message);
+        if (e.message.includes('connect')) logout();
+      }
+    }
+
+    // ==================== DASHBOARD ====================
+    async function loadAdminDashboard() {
+      try {
+        const stats = await getAdminStats();
+        document.getElementById('adminStats').innerHTML = `
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${stats.users?.total||0}</div><div class="stat-label">Total Users (${stats.users?.students||0} students)</div></div>
+          <div class="stat-card green"><div class="stat-icon">📝</div><div class="stat-value">${stats.content?.notes||0}</div><div class="stat-label">Notes</div></div>
+          <div class="stat-card orange"><div class="stat-icon">▶️</div><div class="stat-value">${stats.content?.videos||0}</div><div class="stat-label">Videos</div></div>
+          <div class="stat-card purple"><div class="stat-icon">🃏</div><div class="stat-value">${stats.content?.flashcards||0}</div><div class="stat-label">Flashcards</div></div>
+          <div class="stat-card blue"><div class="stat-icon">📄</div><div class="stat-value">${stats.content?.documents||0}</div><div class="stat-label">Documents</div></div>
+          <div class="stat-card green"><div class="stat-icon">📋</div><div class="stat-value">${stats.assessments?.quizzes||0}</div><div class="stat-label">Quizzes</div></div>
+          <div class="stat-card red"><div class="stat-icon">📝</div><div class="stat-value">${stats.assessments?.tests||0}</div><div class="stat-label">Tests</div></div>
+          <div class="stat-card"><div class="stat-icon">🤖</div><div class="stat-value">${stats.pendingAI||0}</div><div class="stat-label">Pending AI Review</div></div>
+        `;
+
+        // Recent activity
+        const recentEl = document.getElementById('recentActivity');
+        if (stats.recentActivity && stats.recentActivity.length > 0) {
+          recentEl.innerHTML = stats.recentActivity.slice(0, 10).map(a =>
+            `<div class="activity-item">
+              <div class="activity-icon">${a.action?.includes('chapter')?'📖':a.action?.includes('quiz')?'📝':a.action?.includes('test')?'📋':a.action?.includes('video')?'▶️':a.action?.includes('note')?'📝':'📌'}</div>
+              <div class="activity-text"><strong>${a.user_name}</strong> ${a.action?.replace(/_/g,' ')}</div>
+              <div class="activity-time">${new Date(a.created_at).toLocaleDateString()}</div>
+            </div>`
+          ).join('');
+        } else {
+          recentEl.innerHTML = '<div class="empty-state">No recent activity</div>';
+        }
+
+        // Content overview
+        const overviewBody = document.getElementById('contentOverviewBody');
+        if (stats.subjectContent && stats.subjectContent.length > 0) {
+          overviewBody.innerHTML = stats.subjectContent.map(s =>
+            `<tr><td>${s.name}</td><td>${s.notes||0}</td><td>${s.videos||0}</td><td>${s.flashcards||0}</td><td>${s.documents||0}</td></tr>`
+          ).join('');
+        } else {
+          overviewBody.innerHTML = '<tr><td colspan="5">No subjects found</td></tr>';
+        }
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    // ==================== AI QUEUE ====================
+    async function loadAIQueue() {
+      try {
+        const queue = await getAIQueue();
+        const el = document.getElementById('aiQueueList');
+        if (queue.length === 0) {
+          el.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle" style="color:#43a047"></i>No pending AI content</div>';
+          return;
+        }
+        el.innerHTML = queue.map(q => `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:10px">
+              <div>
+                <strong>${q.content_type}</strong> from ${q.subject_name||'Unknown'} 
+                <span class="status-badge status-${q.status}">${q.status}</span>
+              </div>
+              <div>${new Date(q.created_at).toLocaleString()}</div>
+            </div>
+            <div style="margin-top:10px;font-size:0.85rem;color:#666;max-height:100px;overflow-y:auto;background:#fff;padding:8px;border-radius:6px">
+              ${JSON.stringify(q.content).substring(0,300)}
+            </div>
+            <div style="margin-top:10px">
+              ${q.status === 'pending' ? `
+                <button class="btn btn-success btn-sm" onclick="approveAI(${q.id})">✓ Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="rejectAI(${q.id})">✕ Reject</button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function approveAI(id) {
+      try { await updateAIQueueItem(id, 'approved'); showToast('success', 'Content approved and published!'); loadAIQueue(); }
+      catch (e) { showToast('error', e.message); }
+    }
+
+    async function rejectAI(id) {
+      try { await updateAIQueueItem(id, 'rejected'); showToast('info', 'Content rejected'); loadAIQueue(); }
+      catch (e) { showToast('error', e.message); }
+    }
+
+    // ==================== USERS ====================
+    async function loadUsers() {
+      try {
+        const users = await getUsers();
+        document.getElementById('usersBody').innerHTML = users.map(u =>
+          `<tr>
+            <td>${u.id}</td>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td><span class="status-badge ${u.role==='admin'?'status-approved':'status-pending'}">${u.role}</span></td>
+            <td>${u.points||0}</td>
+            <td>${u.level||1}</td>
+            <td>
+              ${u.role !== 'admin' ? `<button class="btn btn-warning btn-sm" onclick="makeAdmin(${u.id})">Make Admin</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="deleteUserConfirm(${u.id}, '${u.name}')">Delete</button>
+            </td>
+          </tr>`
+        ).join('');
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function makeAdmin(id) {
+      try { await updateUserRole(id, 'admin'); showToast('success', 'User promoted to admin!'); loadUsers(); }
+      catch (e) { showToast('error', e.message); }
+    }
+
+    async function deleteUserConfirm(id, name) {
+      if (confirm(`Delete user "${name}"? This cannot be undone.`)) {
+        try { await deleteUser(id); showToast('success', 'User deleted'); loadUsers(); }
+        catch (e) { showToast('error', e.message); }
+      }
+    }
+
+    // ==================== CONTENT BROWSER ====================
+    async function loadContent(type) {
+      const area = document.getElementById('contentArea');
+      try {
+        let items = [];
+        if (type === 'notes') items = await Promise.all(subjectsData.map(s => getNotes(s.id).then(n => n.map(x => ({...x, subjectName: s.name})))));
+        else if (type === 'videos') items = await Promise.all(subjectsData.map(s => getVideos(s.id).then(v => v.map(x => ({...x, subjectName: s.name})))));
+        else if (type === 'flashcards') items = await Promise.all(subjectsData.map(s => getFlashcards(s.id).then(f => f.map(x => ({...x, subjectName: s.name})))));
+        else if (type === 'documents') items = await Promise.all(subjectsData.map(s => getDocuments(s.id).then(d => d.map(x => ({...x, subjectName: s.name})))));
+        items = items.flat();
+
+        if (items.length === 0) {
+          area.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-folder-open"></i>No content yet. Go to the management tabs to add some!</div>';
+          return;
+        }
+        area.innerHTML = items.slice(0, 20).map(item =>
+          `<div class="content-card">
+            <h4>${item.title || item.question?.substring(0,50) || 'Untitled'}</h4>
+            <span class="badge">${item.subjectName || item.subject_name || ''}</span>
+            <p>${item.content?.substring(0,80) || item.description || item.answer?.substring(0,60) || ''}</p>
+            <span style="font-size:0.75rem;color:#999">${item.is_published ? '✅ Published' : '⏳ Draft'}</span>
+          </div>`
+        ).join('');
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    // ==================== ALL NOTES ====================
+    async function loadAllNotes() {
+      try {
+        const allNotes = (await Promise.all(subjectsData.map(s => getNotes(s.id)))).flat();
+        document.getElementById('allNotesBody').innerHTML = allNotes.length ? allNotes.map(n =>
+          `<tr>
+            <td>${n.title}</td>
+            <td>${n.subject_name||''}</td>
+            <td><span class="status-badge ${n.is_published?'status-approved':'status-pending'}">${n.is_published?'Published':'Draft'}</span></td>
+            <td>${n.is_ai_generated?'🤖 Yes':'No'}</td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="publishNote(${n.id}, ${n.is_published?0:1})">${n.is_published?'Unpublish':'Publish'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteNoteConfirm(${n.id})">Delete</button>
+            </td>
+          </tr>`
+        ).join('') : '<tr><td colspan="5"><div class="empty-state">No notes found</div></td></tr>';
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function publishNote(id, publish) {
+      try { await updateNote(id, { is_published: publish }); showToast('success', 'Note updated!'); loadAllNotes(); }
+      catch (e) { showToast('error', e.message); }
+    }
+
+    async function deleteNoteConfirm(id) {
+      if (confirm('Delete this note?')) { try { await deleteNote(id); showToast('success', 'Deleted'); loadAllNotes(); } catch(e) { showToast('error', e.message); } }
+    }
+
+    function showAddNoteModal() {
+      showModal('Add Note', `
+        <form id="addNoteForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
+            <div class="form-group"><label>Subject *</label><select name="subject_id" required>${subjectsData.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+          </div>
+          <div class="form-group"><label>Content</label><textarea name="content" rows="6"></textarea></div>
+          <div class="form-group"><label><input type="checkbox" name="is_published" checked> Publish immediately</label></div>
+        </form>`,
+        `<button class="btn btn-primary" onclick="submitAddNote()">Create</button>
+         <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>`
+      );
+    }
+
+    async function submitAddNote() {
+      const fd = new FormData(document.getElementById('addNoteForm'));
+      try {
+        await createNote({
+          title: fd.get('title'),
+          content: fd.get('content'),
+          subject_id: parseInt(fd.get('subject_id')),
+          is_published: fd.get('is_published') ? 1 : 0
+        });
+        showToast('success', 'Note created!');
+        closeModal();
+        loadAllNotes();
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    // ==================== ALL VIDEOS ====================
+    async function loadAllVideos() {
+      try {
+        const all = (await Promise.all(subjectsData.map(s => getVideos(s.id)))).flat();
+        document.getElementById('allVideosBody').innerHTML = all.length ? all.map(v =>
+          `<tr>
+            <td>${v.title}</td>
+            <td>${v.subject_name||''}</td>
+            <td><span class="status-badge ${v.is_published?'status-approved':'status-pending'}">${v.is_published?'Published':'Draft'}</span></td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="publishVideo(${v.id}, ${v.is_published?0:1})">${v.is_published?'Unpublish':'Publish'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteVideoConfirm(${v.id})">Delete</button>
+            </td>
+          </tr>`
+        ).join('') : '<tr><td colspan="4"><div class="empty-state">No videos</div></td></tr>';
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function publishVideo(id, pub) { try { await updateVideo(id, { is_published: pub }); showToast('success', 'Updated!'); loadAllVideos(); } catch(e) { showToast('error', e.message); } }
+    async function deleteVideoConfirm(id) { if (confirm('Delete?')) { try { await deleteVideo(id); showToast('success', 'Deleted'); loadAllVideos(); } catch(e) { showToast('error', e.message); } } }
+
+    function showAddVideoModal() {
+      showModal('Add Video', `
+        <form id="addVideoForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
+            <div class="form-group"><label>Subject *</label><select name="subject_id">${subjectsData.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+          </div>
+          <div class="form-group"><label>YouTube URL</label><input type="url" name="url"></div>
+          <div class="form-group"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+          <div class="form-group"><label><input type="checkbox" name="is_published" checked> Publish</label></div>
+        </form>`,
+        `<button class="btn btn-primary" onclick="submitAddVideo()">Create</button><button class="btn btn-secondary" onclick="closeModal()">Cancel</button>`
+      );
+    }
+
+    async function submitAddVideo() {
+      const fd = new FormData(document.getElementById('addVideoForm'));
+      try { await createVideo({ title: fd.get('title'), url: fd.get('url'), description: fd.get('description'), subject_id: parseInt(fd.get('subject_id')), is_published: fd.get('is_published')?1:0 }); showToast('success', 'Created!'); closeModal(); loadAllVideos(); }
+      catch(e) { showToast('error', e.message); }
+    }
+
+    // ==================== ALL FLASHCARDS ====================
+    async function loadAllFlashcards() {
+      try {
+        const all = (await Promise.all(subjectsData.map(s => getFlashcards(s.id)))).flat();
+        document.getElementById('allFlashcardsBody').innerHTML = all.length ? all.map(f =>
+          `<tr>
+            <td>${f.question?.substring(0,60)}...</td>
+            <td>${f.subject_name||''}</td>
+            <td><span class="status-badge ${f.is_published?'status-approved':'status-pending'}">${f.is_published?'Published':'Draft'}</span></td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="publishFlashcard(${f.id}, ${f.is_published?0:1})">${f.is_published?'Unpublish':'Publish'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteFlashcardConfirm(${f.id})">Delete</button>
+            </td>
+          </tr>`
+        ).join('') : '<tr><td colspan="4"><div class="empty-state">No flashcards</div></td></tr>';
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function publishFlashcard(id, pub) { try { await updateFlashcard(id, { is_published: pub }); showToast('success', 'Updated!'); loadAllFlashcards(); } catch(e) { showToast('error', e.message); } }
+    async function deleteFlashcardConfirm(id) { if (confirm('Delete?')) { try { await deleteFlashcard(id); showToast('success', 'Deleted'); loadAllFlashcards(); } catch(e) { showToast('error', e.message); } } }
+
+    function showAddFlashcardModal() {
+      showModal('Add Flashcard', `
+        <form id="addFlashcardForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Subject *</label><select name="subject_id">${subjectsData.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Chapter ID (optional)</label><input type="number" name="chapter_id"></div>
+          </div>
+          <div class="form-group"><label>Question *</label><textarea name="question" required rows="2"></textarea></div>
+          <div class="form-group"><label>Answer *</label><textarea name="answer" required rows="2"></textarea></div>
+          <div class="form-group"><label><input type="checkbox" name="is_published" checked> Publish</label></div>
+        </form>`,
+        `<button class="btn btn-primary" onclick="submitAddFlashcard()">Create</button><button class="btn btn-secondary" onclick="closeModal()">Cancel</button>`
+      );
+    }
+
+    async function submitAddFlashcard() {
+      const fd = new FormData(document.getElementById('addFlashcardForm'));
+      try { await createFlashcard({ question: fd.get('question'), answer: fd.get('answer'), subject_id: parseInt(fd.get('subject_id')), chapter_id: fd.get('chapter_id') || null, is_published: fd.get('is_published')?1:0 }); showToast('success', 'Created!'); closeModal(); loadAllFlashcards(); }
+      catch(e) { showToast('error', e.message); }
+    }
+
+    // ==================== ALL DOCUMENTS ====================
+    async function loadAllDocuments() {
+      try {
+        const all = (await Promise.all(subjectsData.map(s => getDocuments(s.id)))).flat();
+        document.getElementById('allDocumentsBody').innerHTML = all.length ? all.map(d =>
+          `<tr>
+            <td>${d.title}</td>
+            <td>${d.subject_name||''}</td>
+            <td>${d.doc_type||'reference'}</td>
+            <td><span class="status-badge ${d.is_published?'status-approved':'status-pending'}">${d.is_published?'Published':'Draft'}</span></td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="publishDocument(${d.id}, ${d.is_published?0:1})">${d.is_published?'Unpublish':'Publish'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteDocumentConfirm(${d.id})">Delete</button>
+            </td>
+          </tr>`
+        ).join('') : '<tr><td colspan="5"><div class="empty-state">No documents</div></td></tr>';
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function publishDocument(id, pub) { try { await apiRequest('PUT', `/content/documents/${id}`, { is_published: pub }); showToast('success', 'Updated!'); loadAllDocuments(); } catch(e) { showToast('error', e.message); } }
+    async function deleteDocumentConfirm(id) { if (confirm('Delete?')) { try { await deleteDocument(id); showToast('success', 'Deleted'); loadAllDocuments(); } catch(e) { showToast('error', e.message); } } }
+
+    // ==================== QUIZZES & TESTS ====================
+    async function loadAllQuizzes() {
+      try {
+        const all = (await Promise.all(subjectsData.map(s => getQuizzes(s.id)))).flat();
+        const el = document.getElementById('allQuizzesBody');
+        if (!all.length) { el.innerHTML = '<div class="empty-state">No quizzes</div>'; return; }
+        el.innerHTML = all.map(q => `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div><strong>${q.title}</strong> (${q.subject_name||''}) - ${q.question_count||0} questions</div>
+            <div>
+              <span class="status-badge ${q.is_published?'status-approved':'status-pending'}">${q.is_published?'Published':'Draft'}</span>
+              <button class="btn btn-success btn-sm" onclick="publishQuiz(${q.id}, ${q.is_published?0:1})">Toggle</button>
+            </div>
+          </div>`
+        ).join('');
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function publishQuiz(id, pub) { try { await apiRequest('PUT', `/quizzes/${id}`, { is_published: pub }); showToast('success', 'Updated!'); loadAllQuizzes(); } catch(e) { showToast('error', e.message); } }
+
+    async function loadAllTests() {
+      try {
+        const all = (await Promise.all(subjectsData.map(s => getTests(s.id)))).flat();
+        const el = document.getElementById('allTestsBody');
+        if (!all.length) { el.innerHTML = '<div class="empty-state">No tests</div>'; return; }
+        el.innerHTML = all.map(t => `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div><strong>${t.title}</strong> (${t.subject_name||''}) - ${t.question_count||0} questions, ${t.time_limit||30}min</div>
+            <div>
+              <span class="status-badge ${t.is_published?'status-approved':'status-pending'}">${t.is_published?'Published':'Draft'}</span>
+              <button class="btn btn-success btn-sm" onclick="publishTest(${t.id}, ${t.is_published?0:1})">Toggle</button>
+            </div>
+          </div>`
+        ).join('');
+      } catch (e) { showToast('error', e.message); }
+    }
+
+    async function publishTest(id, pub) { try { await apiRequest('PUT', `/tests/${id}`, { is_published: pub }); showToast('success', 'Updated!'); loadAllTests(); } catch(e) { showToast('error', e.message); } }
+
+    // ==================== MODAL HELPER ====================
+    function showModal(title, body, buttons) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = body;
+      document.getElementById('modalButtons').innerHTML = buttons || '';
+      document.getElementById('modal').classList.add('active');
+    }
+
+    init();
+  </script>
+</body>
+</html>

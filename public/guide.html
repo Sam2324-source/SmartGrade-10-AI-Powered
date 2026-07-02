@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartGrade 10 - Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Poppins',sans-serif; background:#e0f7fa; padding:20px; color:#003340; }
+.container { max-width:960px; margin:0 auto; }
+.card { background:white; border-radius:20px; padding:30px; margin-bottom:20px; box-shadow:0 4px 20px rgba(0,188,212,0.15); }
+h1 { font-size:2rem; font-weight:800; background:linear-gradient(135deg,#1a237e,#1565c0); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+h1 span { background:linear-gradient(135deg,#fdd835,#ffb300); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+h2 { font-size:1.3rem; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+h2:after { content:''; flex:1; height:2px; background:linear-gradient(90deg,#80deea,transparent); }
+h3 { font-size:1.05rem; font-weight:700; margin:18px 0 8px; color:#1565c0; }
+h4 { font-size:0.95rem; font-weight:700; margin:14px 0 6px; color:#00838f; }
+p, li { font-size:0.92rem; line-height:1.7; margin-bottom:6px; }
+ul, ol { padding-left:22px; margin-bottom:12px; }
+li { margin-bottom:3px; }
+code { background:#e0f7fa; padding:2px 7px; border-radius:4px; font-size:0.88rem; color:#00838f; font-weight:600; }
+pre { background:#1a237e; color:#e0f7fa; padding:14px 18px; border-radius:10px; overflow-x:auto; font-size:0.85rem; line-height:1.5; margin:10px 0; }
+table { width:100%; border-collapse:collapse; margin:10px 0; font-size:0.9rem; }
+th, td { padding:8px 12px; text-align:left; border-bottom:1px solid #e0f7fa; }
+th { background:#e0f7fa; font-weight:700; color:#00838f; }
+.tag { display:inline-block; padding:2px 10px; border-radius:4px; font-size:0.75rem; font-weight:700; }
+.tag.frontend { background:#e8f5e9; color:#2e7d32; }
+.tag.backend { background:#e3f2fd; color:#1565c0; }
+.tag.db { background:#fff3e0; color:#e65100; }
+.note { background:#fff8e1; border-left:4px solid #fdd835; padding:12px 16px; border-radius:8px; margin:10px 0; font-size:0.9rem; }
+.warn { background:#ffebee; border-left:4px solid #e53935; padding:12px 16px; border-radius:8px; margin:10px 0; font-size:0.9rem; }
+.step { display:flex; gap:12px; margin-bottom:10px; align-items:flex-start; }
+.step-num { width:28px; height:28px; border-radius:50%; background:#00bcd4; color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; flex-shrink:0; }
+.step-content { flex:1; }
+.btn { display:inline-block; padding:8px 16px; border-radius:8px; text-decoration:none; font-weight:600; font-size:0.85rem; margin:3px; }
+.btn-primary { background:#00bcd4; color:white; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.file-card { background:#f5f5f5; border-radius:10px; padding:14px 16px; border-left:4px solid #00bcd4; }
+.file-card.green { border-left-color:#43a047; }
+.file-card.blue { border-left-color:#1565c0; }
+.file-card.orange { border-left-color:#fb8c00; }
+.file-path { font-family:monospace; font-size:0.85rem; font-weight:700; color:#003340; }
+.file-desc { font-size:0.82rem; color:#00838f; margin-top:4px; }
+.flow-box { text-align:center; padding:20px; background:#e0f7fa; border-radius:12px; margin:16px 0; }
+.flow-arrow { font-size:2rem; color:#00bcd4; margin:4px 0; }
+.layer { display:inline-block; padding:12px 24px; border-radius:10px; font-weight:700; font-size:0.95rem; }
+.layer.fe { background:#e8f5e9; color:#2e7d32; border:2px solid #43a047; }
+.layer.be { background:#e3f2fd; color:#1565c0; border:2px solid #1e88e5; }
+.layer.db { background:#fff3e0; color:#e65100; border:2px solid #fb8c00; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="card">
+  <h1>Smart<span>Grade 10</span></h1>
+  <p style="color:#00838f;font-size:1rem;">Complete Guide — Frontend, Backend & Database explained simply</p>
+</div>
+
+<!-- ===================== SECTION 1: THE BIG PICTURE ===================== -->
+<div class="card">
+  <h2>🏗️ The Big Picture — How Everything Connects</h2>
+
+  <p>Your app has <strong>3 layers</strong> that work together:</p>
+
+  <div class="flow-box">
+    <div class="layer fe">🌐 FRONTEND</div>
+    <div class="flow-arrow">⬇  API calls (fetch)  ⬇</div>
+    <div class="layer be">⚙️  BACKEND (Server)</div>
+    <div class="flow-arrow">⬇  Reads/Writes  ⬇</div>
+    <div class="layer db">🗄️  DATABASE</div>
+  </div>
+
+  <table>
+    <tr><th>Layer</th><th>What it is</th><th>Analogy</th></tr>
+    <tr>
+      <td><span class="tag frontend">Frontend</span></td>
+      <td>What you <strong>see and click</strong> in the browser</td>
+      <td>The front desk of a hotel — looks nice, takes your requests</td>
+    </tr>
+    <tr>
+      <td><span class="tag backend">Backend</span></td>
+      <td>The <strong>server</strong> that processes requests and runs logic</td>
+      <td>The hotel staff — takes your request and does the work</td>
+    </tr>
+    <tr>
+      <td><span class="tag db">Database</span></td>
+      <td>Where all <strong>data is stored</strong> permanently</td>
+      <td>The hotel's filing cabinet — stores all records</td>
+    </tr>
+  </table>
+
+  <div class="note">💡 <strong>Example:</strong> When a student clicks "Mark Chapter Complete" → Frontend sends an API call → Backend updates the database → Frontend shows the new progress.</div>
+</div>
+
+<!-- ===================== SECTION 2: FILE MAP ===================== -->
+<div class="card">
+  <h2>📍 File Map — Where Everything Is</h2>
+  <p>All files are inside <code>C:\opencode\smartgrade10\</code></p>
+
+  <h3>🌐 FRONTEND (what users see)</h3>
+  <div class="grid">
+    <div class="file-card green"><div class="file-path">public\index.html</div><div class="file-desc">Student dashboard — main page (1900 lines)</div></div>
+    <div class="file-card green"><div class="file-path">public\login.html</div><div class="file-desc">Login & Register page</div></div>
+    <div class="file-card green"><div class="file-path">public\admin\index.html</div><div class="file-desc">Admin panel</div></div>
+    <div class="file-card green"><div class="file-path">public\js\api.js</div><div class="file-desc">How frontend talks to backend (all API functions)</div></div>
+  </div>
+
+  <h3>⚙️ BACKEND (server logic)</h3>
+  <div class="grid">
+    <div class="file-card blue"><div class="file-path">server.js</div><div class="file-desc">Main server — starts Express, loads routes</div></div>
+    <div class="file-card blue"><div class="file-path">backend\routes\auth.js</div><div class="file-desc">Login/register logic</div></div>
+    <div class="file-card blue"><div class="file-path">backend\routes\content.js</div><div class="file-desc">Notes, videos, flashcards, documents</div></div>
+    <div class="file-card blue"><div class="file-path">backend\routes\subjects.js</div><div class="file-desc">Subjects & chapters</div></div>
+    <div class="file-card blue"><div class="file-path">backend\routes\progress.js</div><div class="file-desc">Student progress tracking</div></div>
+    <div class="file-card blue"><div class="file-path">backend\routes\quizTest.js</div><div class="file-desc">Quiz & test attempts</div></div>
+    <div class="file-card blue"><div class="file-path">backend\routes\stats.js</div><div class="file-desc">Admin stats & user management</div></div>
+    <div class="file-card blue"><div class="file-path">backend\routes\ai.js</div><div class="file-desc">AI content generation</div></div>
+    <div class="file-card blue"><div class="file-path">backend\middleware\auth.js</div><div class="file-desc">JWT token verification</div></div>
+  </div>
+
+  <h3>🗄️ DATABASE</h3>
+  <div class="grid">
+    <div class="file-card orange"><div class="file-path">database.sqlite</div><div class="file-desc">The actual database file — all your data lives here</div></div>
+    <div class="file-card orange"><div class="file-path">backend\database.js</div><div class="file-desc">Code that reads/writes the database file</div></div>
+    <div class="file-card orange"><div class="file-path">seed.js</div><div class="file-desc">Script to fill database with sample data</div></div>
+  </div>
+
+  <h3>⚙️ Configuration</h3>
+  <div class="grid">
+    <div class="file-card"><div class="file-path">.env</div><div class="file-desc">Settings: PORT, JWT_SECRET, DB_PATH</div></div>
+    <div class="file-card"><div class="file-path">package.json</div><div class="file-desc">List of dependencies & scripts (npm start, npm run seed)</div></div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 3: HOW THEY TALK ===================== -->
+<div class="card">
+  <h2>📡 How Frontend & Backend Talk to Each Other</h2>
+
+  <p>The frontend uses <strong>API calls</strong> to request/send data to the backend. Each call goes to a URL like <code>/api/subjects</code> or <code>/api/content/notes</code>.</p>
+
+  <h3>Example: Loading the Subjects on Dashboard</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Frontend</strong> (index.html) calls: <code>apiRequest('GET', '/subjects')</code></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Backend</strong> (routes/subjects.js) receives the request, runs SQL query: <code>SELECT * FROM subjects</code></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Database</strong> returns the rows → Backend sends them as JSON → Frontend displays them</div></div>
+
+  <h3>All API Endpoints</h3>
+  <table>
+    <tr><th>Frontend calls...</th><th>Backend handles at...</th><th>What it does</th></tr>
+    <tr><td><code>login(email, pass)</code></td><td><code>POST /api/auth/login</code></td><td>Checks email/password, returns JWT token</td></tr>
+    <tr><td><code>getSubjects()</code></td><td><code>GET /api/subjects</code></td><td>Returns all subjects</td></tr>
+    <tr><td><code>getNotes(subjectId)</code></td><td><code>GET /api/content/notes</code></td><td>Returns notes for a subject</td></tr>
+    <tr><td><code>createNote(data)</code></td><td><code>POST /api/content/notes</code></td><td>Saves a new note to database</td></tr>
+    <tr><td><code>getProgress()</code></td><td><code>GET /api/progress</code></td><td>Returns student's progress</td></tr>
+    <tr><td><code>getAdminStats()</code></td><td><code>GET /api/stats/admin</code></td><td>Returns admin dashboard stats</td></tr>
+  </table>
+</div>
+
+<!-- ===================== SECTION 4: DATABASE ===================== -->
+<div class="card">
+  <h2>🗄️ The Database Explained</h2>
+
+  <p><code>database.sqlite</code> is a <strong>single file</strong> that contains ALL your data. It's like an Excel file with multiple sheets (tables).</p>
+
+  <h3>What's Inside</h3>
+  <table>
+    <tr><th>Table (Sheet)</th><th>What it stores</th><th>Example row</th></tr>
+    <tr><td><code>users</code></td><td>All user accounts</td><td>Samir, student@smartgrade.com, role: student, XP: 0</td></tr>
+    <tr><td><code>subjects</code></td><td>The 4 subjects</td><td>Science, Maths, Social, English</td></tr>
+    <tr><td><code>chapters</code></td><td>All 59 chapters</td><td>Ch 1 - Chemical Reactions (belongs to Science)</td></tr>
+    <tr><td><code>notes</code></td><td>Study notes</td><td>"Chemical Reactions Overview"</td></tr>
+    <tr><td><code>videos</code></td><td>Video links</td><td>"Ohm's Law and Circuits"</td></tr>
+    <tr><td><code>flashcards</code></td><td>Question-answer cards</td><td>Q: "What is Ohm's Law?" A: "V = IR"</td></tr>
+    <tr><td><code>documents</code></td><td>Uploaded files</td><td>PDFs, images, etc.</td></tr>
+    <tr><td><code>quizzes</code></td><td>Quiz questions (JSON)</td><td>3 MCQ questions about Chemistry</td></tr>
+    <tr><td><code>progress</code></td><td>Per-student chapter progress</td><td>Student 2 → Science Ch 1 → 100%</td></tr>
+    <tr><td><code>activity_log</code></td><td>All user actions</td><td>"video_watched", "quiz_completed"</td></tr>
+  </table>
+
+  <h3>Database Management</h3>
+  <table>
+    <tr><td><strong>Reset all data</strong></td><td>Run <code>npm run seed</code> (deletes everything and recreates sample data)</td></tr>
+    <tr><td><strong>Backup</strong></td><td>Copy <code>database.sqlite</code> to another folder</td></tr>
+    <tr><td><strong>Restore</strong></td><td>Copy the backup file back to the project folder</td></tr>
+    <tr><td><strong>View contents</strong></td><td>Install <a href="https://sqlitebrowser.org/" target="_blank">DB Browser for SQLite</a> (free) and open the file</td></tr>
+  </table>
+</div>
+
+<!-- ===================== SECTION 5: HOW TO EDIT ===================== -->
+<div class="card">
+  <h2>✏️ How to Edit — Common Tasks</h2>
+
+  <p><strong>Rule of thumb:</strong> Frontend changes → just refresh browser. Backend changes → restart server. Database changes → depends how you do it.</p>
+
+  <h3>🎨 Change Colors / Theme</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content">Open <code>public\index.html</code></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content">Find the <code>:root</code> section (around line 13)</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content">Change any color variable:
+<pre>--navy: #1a237e;    ← Dark blue
+--aqua: #00bcd4;    ← Cyan
+--green: #43a047;   ← Green
+--orange: #fb8c00;  ← Orange</pre></div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-content">Save → Refresh browser → Colors updated</div></div>
+
+  <h3>➕ Add a New Subject</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content">Open <code>seed.js</code> → Add to the <code>subjects</code> array (line 41-46)</div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content">Add its chapters to <code>chaptersBySubject</code> (line 54-84)</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content">Open <code>public\index.html</code> → Find the sidebar subject buttons (search for "subject-btn") → Add a new button</div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-content">Run <code>npm run seed</code> to reset database with new subject</div></div>
+  <div class="step"><div class="step-num">5</div><div class="step-content">Restart server with Ctrl+C then <code>npm start</code></div></div>
+
+  <h3>📝 Add More Sample Flashcards</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content">Open <code>seed.js</code> → Find <code>sampleFlashcards</code> array (line 108)</div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content">Add a new entry:
+<pre>{ question: 'What is Newton\'s First Law?',
+  answer: 'An object at rest stays at rest...',
+  subj: 1, ch: 6 }  ← subj=1(Science), ch=6(Life Processes)</pre></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content">Run <code>npm run seed</code> + Ctrl+C + <code>npm start</code></div></div>
+
+  <h3>🖼️ Change the Logo Text</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content">Open <code>public\index.html</code> → Search for "Smart<span>Grade" (around line 340)</span></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content">Change: <code>&lt;div class="logo"&gt;🎓 Smart&lt;span&gt;Grade 10&lt;/span&gt;&lt;/div&gt;</code></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content">Save → Refresh</div></div>
+
+  <h3>🔧 Change How Login Works</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content">Open <code>backend\routes\auth.js</code></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content">Find the <code>/login</code> route (line 28). This is where password checking happens.</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content">Save → Restart server with Ctrl+C then <code>npm start</code></div></div>
+
+  <h3>✏️ Change Dashboard Text / Layout</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content">Open <code>public\index.html</code></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content">Search for the text you want to change (e.g., "Welcome back!")</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content">Edit the HTML directly → Save → Refresh browser</div></div>
+
+  <h3>🌙 Add a New Feature Button to Dashboard</h3>
+  <div class="step"><div class="step-num">1</div><div class="step-content">Open <code>public\index.html</code> → Find the <code>cards-grid</code> section (search for "feature-card")</div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-content">Copy one of the existing cards and modify:
+<pre>&lt;div class="feature-card quiz" onclick="showSection('myfeature', null)"&gt;
+  &lt;div class="card-header"&gt;🌟&lt;/div&gt;
+  &lt;div class="card-body"&gt;
+    &lt;div class="card-title"&gt;My New Feature&lt;/div&gt;
+    &lt;div class="card-desc"&gt;Description here&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-content">Then add a matching <code>&lt;div id="myfeature" class="form-section"&gt;...&lt;/div&gt;</code> section</div></div>
+</div>
+
+<!-- ===================== SECTION 6: API REFERENCE ===================== -->
+<div class="card">
+  <h2>📡 API Reference (for developers)</h2>
+
+  <p>All API functions from <code>public\js\api.js</code> — call these from your frontend code:</p>
+
+  <table>
+    <tr><th>Function</th><th>What it returns</th></tr>
+    <tr><td><code>login(email, password)</code></td><td>User object + saves token</td></tr>
+    <tr><td><code>register(name, email, password, role)</code></td><td>User object + saves token</td></tr>
+    <tr><td><code>getSubjects()</code></td><td>All subjects array</td></tr>
+    <tr><td><code>getChapters(subjectId)</code></td><td>Chapters for a subject</td></tr>
+    <tr><td><code>getNotes(subjectId, chapterId?)</code></td><td>Notes array</td></tr>
+    <tr><td><code>createNote({title, content, subject_id, chapter_id})</code></td><td>Created note</td></tr>
+    <tr><td><code>getVideos(subjectId, chapterId?)</code></td><td>Videos array</td></tr>
+    <tr><td><code>createVideo({title, url, subject_id, chapter_id})</code></td><td>Created video</td></tr>
+    <tr><td><code>getFlashcards(subjectId, chapterId?)</code></td><td>Flashcards array</td></tr>
+    <tr><td><code>createFlashcard({question, answer, subject_id, chapter_id})</code></td><td>Created flashcard</td></tr>
+    <tr><td><code>getProgress()</code></td><td>Student's progress</td></tr>
+    <tr><td><code>getLeaderboard()</code></td><td>Leaderboard rankings</td></tr>
+    <tr><td><code>getAdminStats()</code></td><td>Admin dashboard stats</td></tr>
+  </table>
+</div>
+
+<!-- ===================== SECTION 7: QUICK COMMANDS ===================== -->
+<div class="card">
+  <h2>🚀 Quick Commands Reference</h2>
+  <table>
+    <tr><th>What to do</th><th>Type this in PowerShell (in C:\opencode\smartgrade10\)</th></tr>
+    <tr><td>Start server</td><td><code>npm start</code></td></tr>
+    <tr><td>Stop server</td><td><code>Ctrl + C</code> then <code>Y</code></td></tr>
+    <tr><td>Reset database</td><td><code>npm run seed</code></td></tr>
+    <tr><td>Install dependencies</td><td><code>npm install</code></td></tr>
+    <tr><td>Open project folder</td><td><code>explorer .</code></td></tr>
+  </table>
+
+  <h3>Quick URLs</h3>
+  <table>
+    <tr><th>Page</th><th>Laptop URL</th><th>Phone URL</th></tr>
+    <tr><td>Student Dashboard</td><td>http://localhost:3000/</td><td>http://10.158.114.179:3000/</td></tr>
+    <tr><td>Admin Panel</td><td>http://localhost:3000/admin</td><td>http://10.158.114.179:3000/admin</td></tr>
+    <tr><td>Login</td><td>http://localhost:3000/login.html</td><td>http://10.158.114.179:3000/login.html</td></tr>
+    <tr><td>This Guide</td><td>http://localhost:3000/guide.html</td><td>http://10.158.114.179:3000/guide.html</td></tr>
+  </table>
+</div>
+
+<div class="card" style="text-align:center">
+  <p style="color:#00838f;font-size:0.9rem;">🎓 SmartGrade 10 — Built with ❤️</p>
+  <p style="color:#00838f;font-size:0.85rem;margin-top:8px;">Open this guide anytime at <code>http://localhost:3000/guide.html</code></p>
+</div>
+
+</div>
+</body>
+</html>

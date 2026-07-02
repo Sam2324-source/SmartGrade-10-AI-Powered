@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartGrade 10 — Ace Your Class 10 Exams</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Poppins', sans-serif; overflow-x: hidden; color: #333;
+      background: linear-gradient(135deg, #e0f7fa 0%, #fce4ec 30%, #e8f5e9 50%, #e8eaf6 70%, #e0f7fa 100%);
+      background-size: 400% 400%; animation: bgShift 15s ease infinite; }
+    @keyframes bgShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    .bg-orb { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.25; pointer-events: none; z-index: 0; animation: orbFloat 12s ease-in-out infinite; }
+    .bg-orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, #00bcd4, #1e88e5); top: -150px; left: -150px; animation-delay: 0s; }
+    .bg-orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, #8e24aa, #e91e63); bottom: -100px; right: -100px; animation-delay: 3s; }
+    .bg-orb-3 { width: 350px; height: 350px; background: radial-gradient(circle, #43a047, #00bcd4); top: 50%; left: 50%; animation-delay: 6s; }
+    .bg-orb-4 { width: 250px; height: 250px; background: radial-gradient(circle, #fdd835, #fb8c00); top: 30%; right: 10%; animation-delay: 9s; }
+    @keyframes orbFloat { 0%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-30px) scale(1.08)} 66%{transform:translate(-20px,20px) scale(0.95)} 100%{transform:translate(0,0) scale(1)} }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; }
+
+    /* ── Navbar ── */
+    .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.3); transition: all 0.3s; }
+    .navbar.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.08); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; color: #1a237e; cursor: pointer; }
+    .nav-logo span { color: #fdd835; }
+    .nav-logo i { color: #00bcd4; font-size: 1.6rem; }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .nav-links a { font-weight: 500; font-size: 0.9rem; color: #555; transition: color 0.3s; position: relative; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: #00bcd4; transition: width 0.3s; border-radius: 2px; }
+    .nav-links a:hover { color: #1a237e; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .nav-actions .btn-login { padding: 10px 28px; border: 2px solid #00bcd4; border-radius: 50px; background: transparent;
+      color: #00bcd4; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; transition: all 0.3s; }
+    .nav-actions .btn-login:hover { background: #00bcd4; color: white; box-shadow: 0 4px 15px rgba(0,188,212,0.3); }
+    .nav-actions .btn-signup { padding: 10px 28px; border: none; border-radius: 50px;
+      background: linear-gradient(135deg, #1a237e, #283593); color: white;
+      font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(26,35,126,0.2); }
+    .nav-actions .btn-signup:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,35,126,0.3); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { width: 28px; height: 3px; background: #1a237e; border-radius: 3px; transition: all 0.3s; }
+
+    /* ── Hero ── */
+    .hero { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center;
+      padding: 120px 60px 80px; overflow: hidden; }
+    .hero-content { max-width: 650px; animation: fadeInUp 1s ease; }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,188,212,0.12);
+      border: 1px solid rgba(0,188,212,0.25); color: #00838f; padding: 8px 20px; border-radius: 50px;
+      font-weight: 600; font-size: 0.85rem; margin-bottom: 24px; backdrop-filter: blur(10px); }
+    .hero-badge i { color: #fdd835; }
+    .hero h1 { font-size: 3.5rem; font-weight: 900; color: #1a237e; line-height: 1.15; margin-bottom: 20px; }
+    .hero h1 .highlight { background: linear-gradient(135deg, #00bcd4, #1e88e5); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero h1 .highlight-yellow { color: #fdd835; -webkit-text-fill-color: #fdd835; }
+    .hero p { font-size: 1.15rem; color: #666; line-height: 1.7; margin-bottom: 36px; max-width: 540px; }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-actions .btn-primary { padding: 16px 36px; border: none; border-radius: 50px;
+      background: linear-gradient(135deg, #00bcd4, #1e88e5); color: white;
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1rem;
+      cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 30px rgba(0,188,212,0.3); display: inline-flex; align-items: center; gap: 10px; }
+    .hero-actions .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,188,212,0.4); }
+    .hero-actions .btn-secondary { padding: 16px 36px; border: 2px solid #ddd; border-radius: 50px;
+      background: rgba(255,255,255,0.7); color: #555; backdrop-filter: blur(10px);
+      font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1rem;
+      cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px; }
+    .hero-actions .btn-secondary:hover { border-color: #00bcd4; color: #00bcd4; transform: translateY(-3px); }
+    .hero-visual { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 45%;
+      max-width: 600px; animation: fadeInRight 1s ease 0.3s both; }
+    @keyframes fadeInRight { from{opacity:0;transform:translateY(-50%) translateX(40px)} to{opacity:1;transform:translateY(-50%) translateX(0)} }
+    .hero-illustration { position: relative; width: 100%; aspect-ratio: 1; }
+    .hero-card { position: absolute; background: rgba(255,255,255,0.85); backdrop-filter: blur(16px);
+      border-radius: 20px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+      border: 1px solid rgba(255,255,255,0.5); animation: cardFloat 4s ease-in-out infinite; }
+    .hero-card-1 { top: 5%; right: 5%; width: 200px; animation-delay: 0s; }
+    .hero-card-2 { bottom: 15%; left: 5%; width: 180px; animation-delay: 1.5s; }
+    .hero-card-3 { top: 40%; right: -5%; width: 160px; animation-delay: 3s; }
+    @keyframes cardFloat { 0%{transform:translateY(0)} 50%{transform:translateY(-12px)} 100%{transform:translateY(0)} }
+    .hero-card .card-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px; }
+    .hero-card .card-icon.green { background: rgba(67,160,71,0.15); color: #43a047; }
+    .hero-card .card-icon.blue { background: rgba(0,188,212,0.15); color: #00bcd4; }
+    .hero-card .card-icon.purple { background: rgba(142,68,170,0.15); color: #8e24aa; }
+    .hero-card h4 { font-size: 0.95rem; font-weight: 700; color: #1a237e; margin-bottom: 4px; }
+    .hero-card p { font-size: 0.75rem; color: #999; }
+
+    /* ── Sections Common ── */
+    section { position: relative; z-index: 1; padding: 100px 60px; }
+    .section-label { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,188,212,0.1);
+      color: #00838f; padding: 6px 18px; border-radius: 50px; font-weight: 600; font-size: 0.8rem;
+      margin-bottom: 16px; border: 1px solid rgba(0,188,212,0.15); }
+    .section-title { font-size: 2.4rem; font-weight: 800; color: #1a237e; margin-bottom: 16px; }
+    .section-subtitle { font-size: 1.05rem; color: #777; max-width: 600px; line-height: 1.7; margin-bottom: 50px; }
+
+    /* ── Features ── */
+    .features { background: rgba(255,255,255,0.35); backdrop-filter: blur(4px); }
+    .features .section-header { text-align: center; margin-bottom: 60px; }
+    .features .section-subtitle { margin: 0 auto 0; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 1100px; margin: 0 auto; }
+    .feature-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px; padding: 36px 28px; border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: all 0.4s; text-align: center;
+      opacity: 0; transform: translateY(30px); }
+    .feature-card.visible { opacity: 1; transform: translateY(0); }
+    .feature-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+      border-color: rgba(0,188,212,0.3); }
+    .feature-icon { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.6rem; margin: 0 auto 20px; }
+    .feature-icon.blue { background: rgba(0,188,212,0.12); color: #00bcd4; }
+    .feature-icon.green { background: rgba(67,160,71,0.12); color: #43a047; }
+    .feature-icon.purple { background: rgba(142,68,170,0.12); color: #8e24aa; }
+    .feature-icon.orange { background: rgba(251,140,0,0.12); color: #fb8c00; }
+    .feature-icon.red { background: rgba(229,57,53,0.12); color: #e53935; }
+    .feature-icon.navy { background: rgba(26,35,126,0.1); color: #1a237e; }
+    .feature-card h3 { font-size: 1.15rem; font-weight: 700; color: #1a237e; margin-bottom: 10px; }
+    .feature-card p { font-size: 0.9rem; color: #777; line-height: 1.6; }
+
+    /* ── Subjects ── */
+    .subjects .section-header { text-align: center; margin-bottom: 60px; }
+    .subjects .section-subtitle { margin: 0 auto 0; }
+    .subjects-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+    .subject-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px; padding: 32px 24px; border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: all 0.4s; text-align: center;
+      cursor: default; opacity: 0; transform: translateY(30px); }
+    .subject-card.visible { opacity: 1; transform: translateY(0); }
+    .subject-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+      border-color: rgba(0,188,212,0.3); }
+    .subject-icon { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 1.8rem; margin: 0 auto 18px; }
+    .subject-card:nth-child(1) .subject-icon { background: rgba(0,188,212,0.12); color: #00bcd4; }
+    .subject-card:nth-child(2) .subject-icon { background: rgba(67,160,71,0.12); color: #43a047; }
+    .subject-card:nth-child(3) .subject-icon { background: rgba(251,140,0,0.12); color: #fb8c00; }
+    .subject-card:nth-child(4) .subject-icon { background: rgba(142,68,170,0.12); color: #8e24aa; }
+    .subject-card h3 { font-size: 1.2rem; font-weight: 700; color: #1a237e; margin-bottom: 8px; }
+    .subject-card p { font-size: 0.85rem; color: #777; line-height: 1.6; margin-bottom: 16px; }
+    .subject-topics { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .subject-topics span { background: rgba(0,188,212,0.08); color: #00838f; padding: 4px 12px;
+      border-radius: 20px; font-size: 0.7rem; font-weight: 500; }
+
+    /* ── How It Works ── */
+    .how-it-works { background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); }
+    .how-it-works .section-header { text-align: center; margin-bottom: 60px; }
+    .how-it-works .section-subtitle { margin: 0 auto 0; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; max-width: 1000px; margin: 0 auto; position: relative; }
+    .steps::before { content: ''; position: absolute; top: 44px; left: 16%; right: 16%; height: 2px;
+      background: linear-gradient(90deg, #00bcd4, #1e88e5, #8e24aa); opacity: 0.3; }
+    .step { text-align: center; position: relative; opacity: 0; transform: translateY(30px); }
+    .step.visible { opacity: 1; transform: translateY(0); }
+    .step-number { width: 88px; height: 88px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; margin: 0 auto 24px; font-size: 2rem; font-weight: 800;
+      background: rgba(255,255,255,0.8); backdrop-filter: blur(10px);
+      border: 3px solid #00bcd4; color: #00bcd4; transition: all 0.4s; position: relative; z-index: 1; }
+    .step:hover .step-number { background: linear-gradient(135deg, #00bcd4, #1e88e5); color: white;
+      box-shadow: 0 8px 30px rgba(0,188,212,0.3); transform: scale(1.05); }
+    .step:nth-child(2) .step-number { border-color: #1e88e5; color: #1e88e5; }
+    .step:nth-child(2):hover .step-number { background: linear-gradient(135deg, #1e88e5, #1565c0); }
+    .step:nth-child(3) .step-number { border-color: #8e24aa; color: #8e24aa; }
+    .step:nth-child(3):hover .step-number { background: linear-gradient(135deg, #8e24aa, #6a1b9a); }
+    .step h3 { font-size: 1.3rem; font-weight: 700; color: #1a237e; margin-bottom: 10px; }
+    .step p { font-size: 0.9rem; color: #777; line-height: 1.6; max-width: 280px; margin: 0 auto; }
+
+    /* ── Stats ── */
+    .stats { background: linear-gradient(135deg, #1a237e, #283593); padding: 80px 60px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1000px; margin: 0 auto; }
+    .stat-item { text-align: center; color: white; padding: 20px; opacity: 0; transform: translateY(20px); }
+    .stat-item.visible { opacity: 1; transform: translateY(0); }
+    .stat-value { font-size: 2.8rem; font-weight: 900; margin-bottom: 6px; background: linear-gradient(135deg, #fdd835, #ffb300);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-label { font-size: 0.95rem; font-weight: 500; opacity: 0.7; }
+
+    /* ── Testimonials ── */
+    .testimonials .section-header { text-align: center; margin-bottom: 60px; }
+    .testimonials .section-subtitle { margin: 0 auto 0; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 1100px; margin: 0 auto; }
+    .testimonial-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px; padding: 32px 28px; border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: all 0.4s;
+      opacity: 0; transform: translateY(30px); }
+    .testimonial-card.visible { opacity: 1; transform: translateY(0); }
+    .testimonial-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+    .testimonial-stars { color: #fdd835; font-size: 0.9rem; margin-bottom: 14px; }
+    .testimonial-text { font-size: 0.9rem; color: #555; line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .testimonial-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-weight: 700; font-size: 1rem; color: white; }
+    .testimonial-card:nth-child(1) .testimonial-avatar { background: linear-gradient(135deg, #00bcd4, #1e88e5); }
+    .testimonial-card:nth-child(2) .testimonial-avatar { background: linear-gradient(135deg, #8e24aa, #e91e63); }
+    .testimonial-card:nth-child(3) .testimonial-avatar { background: linear-gradient(135deg, #43a047, #00bcd4); }
+    .testimonial-info h4 { font-size: 0.9rem; font-weight: 700; color: #1a237e; }
+    .testimonial-info span { font-size: 0.8rem; color: #999; }
+
+    /* ── CTA ── */
+    .cta { text-align: center; padding: 100px 60px; background: rgba(255,255,255,0.25); backdrop-filter: blur(4px); }
+    .cta h2 { font-size: 2.6rem; font-weight: 800; color: #1a237e; margin-bottom: 16px; }
+    .cta p { font-size: 1.1rem; color: #777; max-width: 500px; margin: 0 auto 36px; line-height: 1.7; }
+    .cta .btn-cta { padding: 18px 48px; border: none; border-radius: 50px;
+      background: linear-gradient(135deg, #00bcd4, #1e88e5); color: white;
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.05rem;
+      cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 30px rgba(0,188,212,0.3);
+      display: inline-flex; align-items: center; gap: 12px; }
+    .cta .btn-cta:hover { transform: translateY(-3px); box-shadow: 0 12px 45px rgba(0,188,212,0.4); }
+
+    /* ── Footer ── */
+    .footer { position: relative; z-index: 1; background: rgba(26,35,126,0.95); backdrop-filter: blur(10px);
+      color: rgba(255,255,255,0.8); padding: 60px 60px 30px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; max-width: 1100px; margin: 0 auto 40px; }
+    .footer-brand .nav-logo { color: white; margin-bottom: 16px; }
+    .footer-brand p { font-size: 0.88rem; line-height: 1.7; opacity: 0.65; max-width: 320px; }
+    .footer h4 { color: white; font-weight: 700; font-size: 1rem; margin-bottom: 18px; }
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a { font-size: 0.88rem; opacity: 0.65; transition: all 0.3s; }
+    .footer-links a:hover { opacity: 1; color: #fdd835; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto;
+      font-size: 0.85rem; opacity: 0.5; }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .hero { padding: 100px 40px 60px; flex-direction: column; text-align: center; }
+      .hero-content { max-width: 100%; }
+      .hero p { margin: 0 auto 36px; }
+      .hero-actions { justify-content: center; }
+      .hero-visual { position: relative; right: auto; top: auto; transform: none; width: 80%; margin-top: 40px; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .subjects-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .navbar { padding: 14px 20px; }
+      .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0;
+        background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); flex-direction: column;
+        padding: 20px; gap: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 1rem; }
+      .nav-actions .btn-login, .nav-actions .btn-signup { font-size: 0.8rem; padding: 8px 18px; }
+      .hamburger { display: flex; }
+      .hero h1 { font-size: 2.2rem; }
+      .hero { padding: 100px 20px 40px; }
+      .hero-visual { display: none; }
+      section { padding: 60px 20px; }
+      .section-title { font-size: 1.8rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .subjects-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; gap: 40px; }
+      .steps::before { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .stats { padding: 60px 20px; }
+      .stat-value { font-size: 2rem; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .cta { padding: 60px 20px; }
+      .cta h2 { font-size: 1.8rem; }
+      .footer { padding: 40px 20px 20px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    }
+    @media (max-width: 480px) {
+      .nav-actions .btn-login { display: none; }
+      .hero h1 { font-size: 1.8rem; }
+      .hero-actions .btn-primary, .hero-actions .btn-secondary { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="bg-orb bg-orb-4"></div>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo" onclick="window.location.href='/'">
+      <i class="fas fa-graduation-cap"></i>
+      Smart<span>Grade 10</span>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#subjects">Subjects</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-login" onclick="window.location.href='/login.html'">Sign In</button>
+      <button class="btn-signup" onclick="window.location.href='/login.html'">Get Started Free</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Hero ── -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-star"></i> CBSE Class 10 — Complete Study Platform</div>
+      <h1>Your Ultimate<br><span class="highlight">Class 10</span> Learning<br>Companion</h1>
+      <p>Master Science, Maths, Social Science, and English with interactive notes, quizzes, timed tests, and an AI study assistant — all in one place.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="window.location.href='/login.html'">
+          Get Started Free <i class="fas fa-arrow-right"></i>
+        </button>
+        <button class="btn-secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+          <i class="fas fa-play-circle"></i> Explore Features
+        </button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-illustration">
+        <div class="hero-card hero-card-1">
+          <div class="card-icon green"><i class="fas fa-check-circle"></i></div>
+          <h4>95% Score</h4>
+          <p>Average test scores</p>
+        </div>
+        <div class="hero-card hero-card-2">
+          <div class="card-icon blue"><i class="fas fa-book-open"></i></div>
+          <h4>500+ Notes</h4>
+          <p>Chapter-wise content</p>
+        </div>
+        <div class="hero-card hero-card-3">
+          <div class="card-icon purple"><i class="fas fa-robot"></i></div>
+          <h4>AI Assistant</h4>
+          <p>24/7 study help</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Features ── -->
+  <section class="features" id="features">
+    <div class="section-header">
+      <div class="section-label"><i class="fas fa-bolt"></i> Features</div>
+      <h2 class="section-title">Everything You Need to Succeed</h2>
+      <p class="section-subtitle">A complete ecosystem designed to help Class 10 students learn, practice, and excel.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon blue"><i class="fas fa-book-open"></i></div>
+        <h3>Smart Notes</h3>
+        <p>Chapter-wise, easy-to-understand notes for every subject. Updated regularly by experts.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon green"><i class="fas fa-question-circle"></i></div>
+        <h3>Interactive Quizzes</h3>
+        <p>Test your knowledge instantly with chapter-wise quizzes. Get instant feedback and explanations.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon purple"><i class="fas fa-clock"></i></div>
+        <h3>Timed Tests</h3>
+        <p>Practice with full-length timed tests that mirror the real Class 10 exam pattern and marking scheme.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon orange"><i class="fas fa-robot"></i></div>
+        <h3>AI Study Assistant</h3>
+        <p>Get instant answers, summaries, and flashcards generated by AI. Your 24/7 study buddy.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon red"><i class="fas fa-chart-line"></i></div>
+        <h3>Progress Tracking</h3>
+        <p>Earn XP, level up, track streaks, unlock achievements, and watch yourself improve every day.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon navy"><i class="fas fa-video"></i></div>
+        <h3>Video Lessons</h3>
+        <p>Learn visually with curated video lessons for every chapter. Pause, rewind, and learn at your pace.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Subjects ── -->
+  <section class="subjects" id="subjects">
+    <div class="section-header">
+      <div class="section-label"><i class="fas fa-graduation-cap"></i> Subjects</div>
+      <h2 class="section-title">Covering All Core Subjects</h2>
+      <p class="section-subtitle">Comprehensive material for all four major CBSE Class 10 subjects.</p>
+    </div>
+    <div class="subjects-grid">
+      <div class="subject-card fade-in">
+        <div class="subject-icon"><i class="fas fa-flask"></i></div>
+        <h3>Science</h3>
+        <p>Physics, Chemistry, Biology — complete coverage with diagrams, experiments, and numericals.</p>
+        <div class="subject-topics">
+          <span>Physics</span><span>Chemistry</span><span>Biology</span>
+        </div>
+      </div>
+      <div class="subject-card fade-in">
+        <div class="subject-icon"><i class="fas fa-calculator"></i></div>
+        <h3>Mathematics</h3>
+        <p>Algebra, Geometry, Trigonometry, Statistics — step-by-step solutions and practice problems.</p>
+        <div class="subject-topics">
+          <span>Algebra</span><span>Geometry</span><span>Trigonometry</span>
+        </div>
+      </div>
+      <div class="subject-card fade-in">
+        <div class="subject-icon"><i class="fas fa-globe-asia"></i></div>
+        <h3>Social Science</h3>
+        <p>History, Geography, Political Science, Economics — concise notes with maps and timelines.</p>
+        <div class="subject-topics">
+          <span>History</span><span>Geography</span><span>Polity</span>
+        </div>
+      </div>
+      <div class="subject-card fade-in">
+        <div class="subject-icon"><i class="fas fa-language"></i></div>
+        <h3>English</h3>
+        <p>Prose, Poetry, Grammar, Writing Skills — comprehensive coverage with sample answers.</p>
+        <div class="subject-topics">
+          <span>Prose</span><span>Poetry</span><span>Grammar</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How It Works ── -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="section-header">
+      <div class="section-label"><i class="fas fa-arrow-right"></i> How It Works</div>
+      <h2 class="section-title">Three Simple Steps</h2>
+      <p class="section-subtitle">Getting started takes just a minute. Here's how SmartGrade 10 works.</p>
+    </div>
+    <div class="steps">
+      <div class="step fade-in">
+        <div class="step-number">1</div>
+        <h3>Sign Up Free</h3>
+        <p>Create your account in seconds. No credit card required. Choose Student or Admin role.</p>
+      </div>
+      <div class="step fade-in">
+        <div class="step-number">2</div>
+        <h3>Start Learning</h3>
+        <p>Browse subjects, read notes, watch videos, and use the AI assistant to clarify doubts instantly.</p>
+      </div>
+      <div class="step fade-in">
+        <div class="step-number">3</div>
+        <h3>Track &amp; Succeed</h3>
+        <p>Take quizzes and timed tests, earn XP, climb the leaderboard, and ace your exams with confidence.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Stats ── -->
+  <section class="stats" id="stats">
+    <div class="stats-grid">
+      <div class="stat-item fade-in">
+        <div class="stat-value" data-target="1000">0</div>
+        <div class="stat-label">Active Students</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-value" data-target="500">0</div>
+        <div class="stat-label">Study Notes</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-value" data-target="200">0</div>
+        <div class="stat-label">Practice Quizzes</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-value" data-target="50">0</div>
+        <div class="stat-label">Full-Length Tests</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Testimonials ── -->
+  <section class="testimonials" id="testimonials">
+    <div class="section-header">
+      <div class="section-label"><i class="fas fa-quote-right"></i> Testimonials</div>
+      <h2 class="section-title">What Students Say</h2>
+      <p class="section-subtitle">Hear from students who transformed their preparation with SmartGrade 10.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card fade-in">
+        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="testimonial-text">"SmartGrade 10 made studying for Class 10 so much easier. The AI assistant helped me clear doubts late at night, and the timed tests prepared me perfectly for board exams."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">AR</div>
+          <div class="testimonial-info">
+            <h4>Ananya Reddy</h4>
+            <span>Scored 96% in Boards</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-in">
+        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="testimonial-text">"I was struggling with Maths until I found SmartGrade 10. The step-by-step notes and practice quizzes helped me go from failing to scoring 92 in my final exams."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">RP</div>
+          <div class="testimonial-info">
+            <h4>Rahul Patel</h4>
+            <span>Scored 92% in Maths</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-in">
+        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="testimonial-text">"The flashcards and revision notes were a lifesaver during exams. Everything is organized chapter-wise which made last-minute revision super efficient. Highly recommended!"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">PS</div>
+          <div class="testimonial-info">
+            <h4>Priya Sharma</h4>
+            <span>Scored 94% in Boards</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cta">
+    <h2>Ready to Ace Class 10?</h2>
+    <p>Join thousands of students already preparing smarter with SmartGrade 10. Start your journey today.</p>
+    <button class="btn-cta" onclick="window.location.href='/login.html'">
+      Get Started Now <i class="fas fa-arrow-right"></i>
+    </button>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="cursor:default">
+          <i class="fas fa-graduation-cap"></i>
+          Smart<span>Grade 10</span>
+        </div>
+        <p>The ultimate study platform for CBSE Class 10 students. Learn smarter, score higher.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#subjects">Subjects</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Subjects</h4>
+        <ul class="footer-links">
+          <li><a href="#subjects">Science</a></li>
+          <li><a href="#subjects">Mathematics</a></li>
+          <li><a href="#subjects">Social Science</a></li>
+          <li><a href="#subjects">English</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul class="footer-links">
+          <li><a href="/login.html">Login</a></li>
+          <li><a href="/login.html">Create Account</a></li>
+          <li><a href="mailto:support@smartgrade10.com">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 SmartGrade 10. All rights reserved.</span>
+      <span>Built with <i class="fas fa-heart" style="color:#e53935"></i> for Class 10 students</span>
+    </div>
+  </footer>
+
+  <script>
+    // ── Auth redirect: logged-in users go straight to dashboard ──
+    (function() {
+      try {
+        const token = localStorage.getItem('token');
+        if (token) {
+          window.location.href = '/app';
+        }
+      } catch(e) {}
+    })();
+
+    // ── Mobile menu ──
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+    document.querySelectorAll('.nav-links a').forEach(function(link) {
+      link.addEventListener('click', function() {
+        document.getElementById('navLinks').classList.remove('open');
+      });
+    });
+
+    // ── Navbar scroll effect ──
+    window.addEventListener('scroll', function() {
+      var navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // ── Scroll reveal animation ──
+    function isInView(el) {
+      var rect = el.getBoundingClientRect();
+      var threshold = 0.15;
+      var winHeight = window.innerHeight || document.documentElement.clientHeight;
+      return rect.top < winHeight * (1 - threshold);
+    }
+
+    function checkVisibility() {
+      document.querySelectorAll('.fade-in').forEach(function(el) {
+        if (isInView(el)) {
+          el.classList.add('visible');
+        }
+      });
+    }
+
+    // ── Stats counter animation ──
+    var statsAnimated = false;
+    function animateStats() {
+      if (statsAnimated) return;
+      var statValues = document.querySelectorAll('.stat-value[data-target]');
+      if (statValues.length === 0) return;
+      var firstStat = statValues[0];
+      var rect = firstStat.closest('.stats').getBoundingClientRect();
+      var winHeight = window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top > winHeight) return;
+
+      statsAnimated = true;
+      statValues.forEach(function(el) {
+        var target = parseInt(el.getAttribute('data-target'));
+        var current = 0;
+        var increment = Math.ceil(target / 40);
+        var timer = setInterval(function() {
+          current += increment;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current + (target >= 1000 ? '+' : '+');
+        }, 30);
+      });
+    }
+
+    // ── Combined scroll handler ──
+    window.addEventListener('scroll', function() {
+      checkVisibility();
+      animateStats();
+    });
+
+    window.addEventListener('load', function() {
+      checkVisibility();
+      setTimeout(animateStats, 500);
+    });
+
+    // ── Close mobile menu on resize ──
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 768) {
+        document.getElementById('navLinks').classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>
